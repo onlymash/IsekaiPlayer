@@ -2,7 +2,7 @@
 
 # 依赖库版本定义
 export V_MPV="fongmi"
-export V_FFMPEG="release-9.0-fongmi"
+export V_FFMPEG="release-9.1-fongmi"
 export V_LIBPLACEBO="fongmi"
 export V_LIBASS="master"
 export V_LUA="v5.2.4"
@@ -25,7 +25,7 @@ for_each_repo() {
         "mpv" "https://github.com/FongMi/mpv" "LGPL-2.1-or-later" "https://github.com/FongMi/mpv/blob/fongmi/Copyright" \
         "Command-line and embeddable media player core engine (FongMi Android fork)"
     $action "https://github.com/FongMi/FFmpeg.git" "ffmpeg" "$V_FFMPEG" 0 \
-        "FFmpeg" "https://github.com/FongMi/FFmpeg" "LGPL-2.1-or-later" "https://github.com/FongMi/FFmpeg/blob/release-9.0-fongmi/LICENSE.md" \
+        "FFmpeg" "https://github.com/FongMi/FFmpeg" "LGPL-2.1-or-later" "https://github.com/FongMi/FFmpeg/blob/release-9.1-fongmi/LICENSE.md" \
         "Cross-platform media framework (FongMi Android fork)"
     $action "https://github.com/FongMi/libplacebo.git" "libplacebo" "$V_LIBPLACEBO" 1 \
         "libplacebo" "https://github.com/FongMi/libplacebo" "LGPL-2.1-or-later" "https://github.com/FongMi/libplacebo/blob/fongmi/LICENSE" \
