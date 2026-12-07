@@ -18,6 +18,7 @@
 
 package com.fiepi.media.data.repository.media.proxy
 
+import com.fiepi.media.data.utils.disconnectSilently
 import com.fiepi.media.domain.config.AppConstants
 import com.fiepi.media.domain.model.source.RemoteSource
 import org.apache.commons.net.ftp.FTP
@@ -73,28 +74,28 @@ class FtpStreamSession(
         }
         client.setFileType(FTP.BINARY_FILE_TYPE)
         client.enterLocalPassiveMode()
-        runCatching { client.sendCommand("OPTS UTF8 ON") }
+        try {
+            client.sendCommand("OPTS UTF8 ON")
+        } catch (_: Exception) {
+        }
 
         if (offset > 0) {
             client.restartOffset = offset
         }
 
         val rawStream = client.retrieveFileStream(filePath) ?: run {
-            runCatching { client.disconnect() }
+            client.disconnectSilently(logout = false)
             throw IOException("Failed to open FTP stream for $filePath")
         }
 
         this.ftpClient = client
         return object : FilterInputStream(BufferedInputStream(rawStream, 4 * 1024 * 1024)) {
             override fun close() {
-                runCatching { super.close() }
-                runCatching {
-                    if (client.isConnected) {
-                        client.completePendingCommand()
-                        client.logout()
-                        client.disconnect()
-                    }
+                try {
+                    super.close()
+                } catch (_: Exception) {
                 }
+                client.disconnectSilently(completePending = true)
                 ftpClient = null
             }
         }
@@ -108,14 +109,7 @@ class FtpStreamSession(
     }
 
     private fun internalClose() {
-        runCatching {
-            ftpClient?.let {
-                if (it.isConnected) {
-                    it.logout()
-                    it.disconnect()
-                }
-            }
-        }
+        ftpClient?.disconnectSilently()
         ftpClient = null
     }
 }

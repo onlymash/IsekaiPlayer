@@ -24,34 +24,70 @@ import com.fiepi.media.domain.utils.MimeTypeUtils
 import com.hierynomus.smbj.SMBClient
 import com.hierynomus.smbj.connection.Connection
 import io.ktor.client.HttpClient
+import org.apache.commons.net.ftp.FTPClient
 
 
 /**
  * Provides extension for safe closing of any AutoCloseable object
  */
 fun AutoCloseable.closeSilently() {
-    runCatching { close() }
+    try {
+        close()
+    } catch (_: Exception) {
+    }
 }
 
 /**
  * Provides safe closing for SMBClient (which does not inherit standard AutoCloseable)
  */
 fun SMBClient.closeSilently() {
-    runCatching { close() }
+    try {
+        close()
+    } catch (_: Exception) {
+    }
 }
 
 /**
  * Provides safe closing for Connection (which does not inherit standard AutoCloseable)
  */
 fun Connection.closeSilently(force: Boolean = false) {
-    runCatching { close(force) }
+    try {
+        close(force)
+    } catch (_: Exception) {
+    }
 }
 
 /**
  * Provides safe closing for HttpClient
  */
 fun HttpClient.closeSilently() {
-    runCatching { close() }
+    try {
+        close()
+    } catch (_: Exception) {
+    }
+}
+
+/**
+ * Safely disconnects an FTPClient, optionally completing pending commands and logging out first.
+ */
+fun FTPClient.disconnectSilently(logout: Boolean = true, completePending: Boolean = false) {
+    if (!isConnected) return
+    if (completePending) {
+        try {
+            completePendingCommand()
+        } catch (_: Exception) {
+        }
+    }
+    if (logout) {
+        try {
+            logout()
+        } catch (_: Exception) {
+        }
+    }
+    try {
+        disconnect()
+    } catch (_: Exception) {
+    }
 }
 
 /**

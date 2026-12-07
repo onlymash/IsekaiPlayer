@@ -19,6 +19,8 @@
 package com.fiepi.media.data.repository.media.remote
 
 import android.net.Uri
+import com.fiepi.media.data.utils.closeSilently
+import com.fiepi.media.data.utils.disconnectSilently
 import com.fiepi.media.data.utils.resolveMimeType
 import com.fiepi.media.domain.config.AppConstants
 import com.fiepi.media.domain.model.media.MediaFile
@@ -84,13 +86,16 @@ class FtpMediaRepositoryImpl(
 
             setFileType(FTP.BINARY_FILE_TYPE)
             enterLocalPassiveMode()
-            runCatching { sendCommand("OPTS UTF8 ON") }
+            try {
+                sendCommand("OPTS UTF8 ON")
+            } catch (_: Exception) {
+            }
             @Suppress("UsePropertyAccessSyntax")
             setReceiveBufferSize(BUFFER_SIZE)
             @Suppress("UsePropertyAccessSyntax")
             setSendBufferSize(BUFFER_SIZE)
         } catch (e: Exception) {
-            runCatching { if (isConnected) disconnect() }
+            disconnectSilently(logout = false)
             if (e is IOException) throw e else throw IOException(e)
         }
     }
@@ -269,20 +274,17 @@ class FtpMediaRepositoryImpl(
         val workingPath = normalizePath(path)
         if (offset > 0) streamClient.restartOffset = offset
         val rawStream = streamClient.retrieveFileStream(workingPath) ?: run {
-            runCatching { streamClient.disconnect() }
+            streamClient.disconnectSilently(logout = false)
             throw IOException("Failed to open FTP stream for $workingPath")
         }
 
         return object : FilterInputStream(BufferedInputStream(rawStream, BUFFER_SIZE)) {
             override fun close() {
-                runCatching { super.close() }
-                runCatching {
-                    if (streamClient.isConnected) {
-                        streamClient.completePendingCommand()
-                        streamClient.logout()
-                        streamClient.disconnect()
-                    }
+                try {
+                    super.close()
+                } catch (_: Exception) {
                 }
+                streamClient.disconnectSilently(completePending = true)
             }
         }
     }
@@ -306,12 +308,7 @@ class FtpMediaRepositoryImpl(
                     ?: -1L
             }
         } finally {
-            runCatching {
-                if (tempClient.isConnected) {
-                    tempClient.logout()
-                    tempClient.disconnect()
-                }
-            }
+            tempClient.disconnectSilently()
         }
     }
 
@@ -341,16 +338,11 @@ class FtpMediaRepositoryImpl(
                 }
                 return if (totalRead < length) buffer.copyOf(totalRead) else buffer
             } finally {
-                runCatching { stream.close() }
+                stream.closeSilently()
                 tempClient.completePendingCommand()
             }
         } finally {
-            runCatching {
-                if (tempClient.isConnected) {
-                    tempClient.logout()
-                    tempClient.disconnect()
-                }
-            }
+            tempClient.disconnectSilently()
         }
     }
 
@@ -370,9 +362,7 @@ class FtpMediaRepositoryImpl(
     }
 
     override suspend fun disconnect() {
-        runCatching {
-            ftpClient?.let { if (it.isConnected) it.disconnect() }
-        }
+        ftpClient?.disconnectSilently(logout = false)
         ftpClient = null
     }
 }

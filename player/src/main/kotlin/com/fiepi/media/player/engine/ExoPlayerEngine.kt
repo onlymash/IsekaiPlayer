@@ -18,6 +18,7 @@
 
 package com.fiepi.media.player.engine
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
@@ -685,11 +686,10 @@ class ExoPlayerEngine(
         val surfaceView = activeSurfaceView
         val textureView = activeTextureView
 
-        if (textureView != null) {
-            runCatching {
-                if (textureView.isAvailable) {
-                    textureView.bitmap?.let { return@withContext it }
-                }
+        if (textureView != null && textureView.isAvailable) {
+            try {
+                textureView.bitmap?.let { return@withContext it }
+            } catch (_: Exception) {
             }
         }
 
@@ -999,6 +999,7 @@ class ExoPlayerEngine(
         return DefaultMediaSourceFactory(cacheDataSourceFactory)
     }
 
+    @SuppressLint("CustomX509TrustManager")
     private object InsecureCertificateTrustManager : X509TrustManager {
         override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) =
             Unit

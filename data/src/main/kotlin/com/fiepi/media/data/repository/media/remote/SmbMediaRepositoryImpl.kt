@@ -271,7 +271,7 @@ class SmbMediaRepositoryImpl(
             }
 
             override fun close() {
-                runCatching { file.close() }
+                file.closeSilently()
             }
         }
 

@@ -19,6 +19,7 @@
 package com.fiepi.media.data.repository.media.proxy
 
 import com.fiepi.media.data.utils.closeSilently
+import com.fiepi.media.data.utils.disconnectSilently
 import com.fiepi.media.data.utils.resolveMimeType
 import com.fiepi.media.domain.config.AppConstants
 import com.fiepi.media.domain.model.source.RemoteSource
@@ -375,12 +376,7 @@ class MediaStreamServerImpl : MediaStreamServer {
             } catch (_: Exception) {
                 -1L
             } finally {
-                runCatching {
-                    if (tempClient.isConnected) {
-                        tempClient.logout()
-                        tempClient.disconnect()
-                    }
-                }
+                tempClient.disconnectSilently()
             }
         }
 

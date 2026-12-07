@@ -18,6 +18,7 @@
 
 package com.fiepi.media.data.repository.media.proxy
 
+import com.fiepi.media.data.utils.closeSilently
 import io.ktor.http.content.OutgoingContent
 import io.ktor.utils.io.ByteWriteChannel
 import io.ktor.utils.io.writeFully
@@ -66,12 +67,12 @@ class ResilientFtpStreamContent(
                     }
                     break
                 } catch (_: Exception) {
-                    runCatching { stream?.close() }
+                    stream?.closeSilently()
                     retryCount++
                     if (retryCount > maxRetries) break
                     delay((500L * retryCount).milliseconds)
                 } finally {
-                    runCatching { stream?.close() }
+                    stream?.closeSilently()
                 }
             }
         }
